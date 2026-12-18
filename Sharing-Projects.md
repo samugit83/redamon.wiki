@@ -115,7 +115,7 @@ The settings are classed by risk, and a collaborator's change is judged setting 
 - **Scope** (targets, subdomains, ports, the engagement's dates, window and limits, the identity header): narrowing needs **Manage**; widening it is the owner's alone. Emptying a list that means "everything" when empty (such as the subdomain list) widens it.
 - **The owner's secrets** and a project's first Rules of Engagement document: the owner's alone.
 
-A refused change says which setting, what it needs and why, and nothing is saved. In the project form a collaborator sees the owner's models, Jev configurations, agent skills and MCP servers by name (never a key; key fields say *Owner's setting*); picking among them needs Manage. If someone else saved the project meanwhile, a save says *"Someone else changed this project"* and shows the current value.
+A refused change says which setting, what it needs and why, and nothing is saved. In the project form a collaborator sees the owner's models, Jev configurations, agent skills and MCP servers by name (never a key; key fields say *Owner's setting*); picking among them needs Manage, and so does picking the model of one of your chats in the chat drawer (Agent in the Loop also needs its permission). If someone else saved the project meanwhile, a save says *"Someone else changed this project"* and shows the current value.
 
 ### What a collaborator sees
 

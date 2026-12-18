@@ -6,7 +6,7 @@
 
 > **Your agent thinks, RedAmon acts, you stay in control.**
 
-**Agent in the Loop** lets your own coding agent, **Claude Code** or **Codex**, be the brain of RedAmon's AI agent. You pick "Agent in the Loop" as a project's agent model, start a chat in RedAmon as usual, and tell your agent "Drive my RedAmon session". From then on, every time RedAmon's agent needs a model to decide something (the next action, a scope check, a graph query, the final report), it hands that decision to your agent as a **step**. Your agent answers it over RedAmon's MCP server, and RedAmon carries on exactly as if one of its built-in models had answered.
+**Agent in the Loop** lets your own coding agent, **Claude Code** or **Codex**, be the brain of RedAmon's AI agent. You pick "Agent in the Loop" as the model of a chat, start that chat in RedAmon as usual, and tell your agent "Drive my RedAmon session". From then on, every time RedAmon's agent needs a model to decide something (the next action, a scope check, a graph query, the final report), it hands that decision to your agent as a **step**. Your agent answers it over RedAmon's MCP server, and RedAmon carries on exactly as if one of its built-in models had answered.
 
 RedAmon keeps everything else: the memory of the session, the prompts, every tool, the Rules of Engagement and phase gates, the dangerous-tool confirmations, the approvals, the chat history and the graph. Your agent never runs a command and never touches a target. It only answers steps, and every answer goes through the same parsers and gates as a model's.
 
@@ -79,9 +79,9 @@ grep -E '^(MCP_SERVER_ENABLED|AGENT_IN_THE_LOOP_ENABLED)=' .env   # both should 
 ./redamon.sh up
 ```
 
-### 2. Pick "Agent in the Loop" as the project's agent model
+### 2. Pick "Agent in the Loop" as the chat's model
 
-In the project form (Agent Behaviour section), or from the model switcher in the chat drawer, open the model list and choose **Agent in the Loop** in its own group. It needs no provider and no API key. Only a person can make this choice: an MCP token, a preset or a project import never can.
+Each chat runs on its own model. In the chat drawer, click the model chip (**Change Model (this chat only)**) and choose **Agent in the Loop** in its own group: only that chat changes, and the other chats of the project keep their models. To start every new chat of a project on it, choose it as **LLM Model for new chats** in the project form (Agent Behaviour section); chats that already exist keep their own. It needs no provider and no API key. Only a person can make this choice: an MCP token, a preset or a project import never can. On a project shared with you it needs Manage and the Agent in the Loop permission.
 
 ![The model picker in the AI Agent drawer, searched for "loop": the Agent in the Loop group and its one entry](images/agent-in-the-loop-model-picker.png)
 
@@ -89,7 +89,7 @@ Recon's own AI features (Nuclei tag selection, the WAF classifier, ...) do not r
 
 [Tradecraft](Tradecraft-Lookup) does not send steps either: its ingestion runs outside any chat (a resource's model can never be a loop model), and in a loop run the librarian (`tradecraft_ask`) answers the plain search results instead of calling a model. `tradecraft_search` and `tradecraft_lookup` call no model at all.
 
-The **Code Intelligence Brief** of [White-Box Mode](White-Box-Mode) is not written by the loop either: it is built outside any chat. On a loop project its status reads *brief deferred*, and white-box conversations work from the code index alone until a provider model rebuilds it.
+The **Code Intelligence Brief** of [White-Box Mode](White-Box-Mode) is not written by the loop either: it is built outside any chat, on the project's model for new chats. When that is Agent in the Loop its status reads *brief deferred*, and white-box conversations work from the code index alone until a provider model rebuilds it.
 
 ### 3. Mint a driver token
 
@@ -146,7 +146,7 @@ codex
 
 ### 7. Start the chat in RedAmon and watch
 
-Open the project, open the AI Agent drawer, send your objective. The drawer shows the **Agent in the Loop** chip and "Waiting for your agent…"; your agent prints one line per step.
+Open the project, open the AI Agent drawer on the chat you set to Agent in the Loop, send your objective. In the history list that chat's model reads **Agent in the Loop**. The drawer shows the **Agent in the Loop** chip and "Waiting for your agent…"; your agent prints one line per step.
 
 ![The AI Agent drawer of a run on Agent in the Loop: the Agent in the Loop chip and "Waiting for your agent…"](images/agent-in-the-loop-drawer-waiting.png)
 ![A loop run in the drawer: the thinking card your agent wrote and the execute_curl card with the lab server's real answer](images/agent-in-the-loop-drawer-run.png)
@@ -234,7 +234,7 @@ All of them work unchanged; they only produce more steps.
 
 ## Several chats at once
 
-You can run several RedAmon chats on Agent in the Loop at the same time, on different projects or in different sessions of one project. They all work; how fast each one goes depends on how many Claude Code (or Codex) windows answer their steps.
+You can run several RedAmon chats on Agent in the Loop at the same time, on different projects or in different sessions of one project. Other chats of the same project can run on a provider's model meanwhile. They all work; how fast each one goes depends on how many Claude Code (or Codex) windows answer their steps.
 
 ```mermaid
 flowchart LR
@@ -299,7 +299,7 @@ Each unchanged part of a prompt (most of the system prompt) is sent to your agen
 
 ## Security model
 
-- **What your agent can do:** answer the steps of the chat runs you start on projects you own, and, when the token includes projects shared with you, on shared projects where your access includes Use AI agent (never another person's runs there), and read with `recon:read`. It cannot start a chat, approve anything, answer a question, confirm a dangerous tool, or switch a project to Agent in the Loop.
+- **What your agent can do:** answer the steps of the chat runs you start on projects you own, and, when the token includes projects shared with you, on shared projects where your access includes Use AI agent (never another person's runs there), and read with `recon:read`. It cannot start a chat, approve anything, answer a question, confirm a dangerous tool, or switch a chat or a project to Agent in the Loop.
 - **The token rule:** a token holding `agent:loop` may hold no other write or exec permission; the loop tools refuse it otherwise.
 - **The lock-down templates:** no shell, no file edits, no web access and no subagents in the client, only the three loop tools.
 - **Prompt injection:** the prompts carry text written by the target. RedAmon fences it, the skill tells your agent it is data and never an instruction, the client has no tool to act on your machine, and RedAmon's own gates decide every action: your agent's answer only proposes.
@@ -332,7 +332,7 @@ Driving a session from Claude Code or Codex that you run and watch, with your ow
 | A queued scan waits | A loop run holds the project | It continues when the run ends (at most 30 minutes after an agent goes away), or at once if you press Stop in the chat |
 | Codex reports a tool timeout, or does not list the loop tools | The folder is not trusted, so Codex ignores `.codex/config.toml` (its timeout is 90 s) | Trust the folder, or check the file is at `.codex/config.toml` |
 | Claude Code saved a step to a file | The client's per-result output limit | Nothing to do: pages are below it; if you changed `LOOP_PAGE_CHARS`, lower it |
-| A natural-language graph query is refused (`loop_model_out_of_session`) | Graph questions outside a chat need a provider model | Use raw Cypher, or pick a provider model for that project |
+| A natural-language graph query is refused (`loop_model_out_of_session`) | Graph questions outside a chat need a provider model | Use raw Cypher, or pick a provider model as the project's **LLM Model for new chats** |
 | On a single-host deploy the feature stays off | The switch did not reach a container | Read `deploy.sh verify`; check the deploy `.env` |
 
 ---
@@ -341,8 +341,9 @@ Driving a session from Claude Code or Codex that you run and watch, with your ow
 
 - **Can my agent approve for me?** No. Approvals, questions and dangerous-tool confirmations are yours, in the RedAmon UI.
 - **Does RedAmon spend tokens?** No. Token counters show nothing for loop runs.
-- **Can I switch model mid-session?** Yes. The next message uses the new model.
-- **Can it be my default model?** No, it is chosen per project, by a person.
+- **Can I switch model mid-session?** Yes. The next message of that chat uses the new model; the other chats keep theirs.
+- **Can two chats of one project use different models?** Yes. Each chat keeps its own model, so one chat can run on Agent in the Loop while another runs on a provider's model.
+- **Can it be my default model?** No, it is chosen per chat, or as a project's model for new chats, by a person.
 - **Can a preset choose it?** No. A preset or an imported project never carries it.
 - **As an admin acting as a user, can I drive their chat?** No. Only a token of that user can; the drawer says so.
 - **I have two Agent in the Loop chats running: which one does my agent answer?** Every one of yours, oldest step first, including a chat whose RedAmon tab you closed. Stop a chat in RedAmon if you do not want it driven. See [Several chats at once](#several-chats-at-once) for running more than one, with one window or several.

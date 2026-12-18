@@ -206,7 +206,7 @@ A black-box finding shows none of this: its board entry, triage and report are u
 
 White-box conversations work with [Agent in the Loop](Agent-in-the-Loop). Each `code_analyst` step reaches your agent as a `code_analyst` step (loop contract version 3): it answers with one code-tool call or with the final answer, and the harness runs the tool and checks the citations as for a built-in model.
 
-The brief is not built by the loop: it is written outside any chat, and a loop model only answers inside one. On a project whose agent model is Agent in the Loop the brief status reads *brief deferred* (*The brief waits for a provider model: the project uses Agent in the Loop*), and white-box conversations work from the index alone. To get a brief, pick a provider model for the project and press **Rebuild brief**.
+The brief is not built by the loop: it is written outside any chat, and a loop model only answers inside one. On a project whose **LLM Model for new chats** is Agent in the Loop the brief status reads *brief deferred* (*The brief waits for a provider model: the project uses Agent in the Loop*), and white-box conversations work from the index alone. To get a brief, pick a provider model for the project and press **Rebuild brief**.
 
 ---
 

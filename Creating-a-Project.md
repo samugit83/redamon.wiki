@@ -538,7 +538,7 @@ Configure the GVM/OpenVAS network-level vulnerability scanner. Choose scan profi
 
 Configure the AI agent that performs autonomous pentesting:
 
-- **LLM Model** — select from 400+ models across 12 providers
+- **LLM Model for new chats** — select from 400+ models across 12 providers. A new chat starts on it; each chat then keeps its own model, which you change from the chat drawer ([Each chat's model](AI-Agent-Guide#each-chats-model))
 - **Phase Control** — enable/disable post-exploitation, choose statefull vs. stateless mode
 - **Custom System Prompts** — inject custom instructions per phase
 - **Payload Configuration** — LHOST, LPORT, bind port, HTTPS toggle

@@ -72,6 +72,7 @@ The AI Agent drawer contains several sections:
 | **Attack Type** | Shows "CVE", "BRUTE", or "PHISH" badge when the agent is executing an attack path |
 | **Iteration Counter** | Current step number in the agent's reasoning loop |
 | **Stealth Toggle** | Enable/disable stealth mode during agent operation |
+| **Model Chip** | The model this chat runs on. Click it to pick another one for this chat only: see [Each chat's model](#each-chats-model) |
 | **Testing Mode Chip** | **Black-box** (the default: the agent sees only the live target) or **White-box · `<commit>`** (the agent also reads the source code attached to the project). Click it to switch a conversation to white-box; the switch cannot be undone. See [White-Box Mode](White-Box-Mode#switching-a-conversation-to-white-box) |
 
 ---
@@ -1156,6 +1157,7 @@ Each conversation shows:
 - Agent running indicator
 - Current phase
 - Iteration count
+- The model it runs on (Agent in the Loop in its own colour)
 - Timestamp
 
 ### Switching Conversations
@@ -1191,7 +1193,17 @@ the chat and keep them.
 
 ### Starting a New Conversation
 
-Click the **"New Conversation"** button at the top of the history panel.
+Click the **"New Conversation"** button at the top of the history panel. The new chat starts on the project's **LLM Model for new chats**.
+
+### Each chat's model
+
+Every chat keeps its own model, so two chats of one project can run on different models, different providers, or [Agent in the Loop](Agent-in-the-Loop), at the same time. Click the model chip in the drawer header: the picker (**Change Model (this chat only)**) lists the models of every provider configured in [Global Settings](Global-Settings), and Agent in the Loop when it is on. Choosing one changes only the open chat; its next message runs on it, even in the middle of a session. To use a model the list does not show, type its id in the box at the top and press Enter.
+
+A new chat starts on the project's **LLM Model for new chats** (project settings, Agent Behaviour). Changing that setting changes no existing chat. A chat created before RedAmon 8.0.7 keeps the model its project had at the update.
+
+On a [shared project](Sharing-Projects) you change the model of your own chats only, and it needs Manage, like picking from the owner's models in the project form; Agent in the Loop also needs its permission. The models are always the owner's. When the project moves to a new owner, a chat on a custom provider of the previous owner moves to the project's model.
+
+Features that run outside a chat use the project's model: natural-language graph queries in [Surface Shaper](Surface-Shaper) and the Code Intelligence Brief of [White-Box Mode](White-Box-Mode).
 
 ---
 
@@ -1239,7 +1251,7 @@ Key settings that control agent behavior (configured in project settings > Agent
 
 | Setting | Default | Description |
 |---------|---------|-------------|
-| LLM Model | claude-opus-4-6 | The AI model powering the agent |
+| LLM Model for new chats | claude-opus-4-6 | The model a new chat starts on. Each chat keeps its own model: see [Each chat's model](#each-chats-model) |
 | Max Iterations | 100 | Maximum reasoning-action loops |
 | Approval for Exploitation | true | Require your approval before exploitation |
 | Approval for Post-Exploitation | true | Require your approval before post-exploitation |
