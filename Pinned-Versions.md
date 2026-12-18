@@ -8,7 +8,8 @@ RedAmon is built from dozens of third-party pieces: Docker images (Neo4j, Postgr
 httpx, Kali Linux...), Debian packages, hundreds of Python and npm libraries, Go tools and
 downloaded binaries. Since **8.0.5**, every one of them is **pinned**: the RedAmon repository
 names the exact version of each, and `./redamon.sh install` and `./redamon.sh update` build and
-pull exactly those versions, never "whatever is newest today".
+pull exactly those versions, never "whatever is newest today". Two parts are the exception, and
+this page explains both: Kali's own packages, and the GVM / OpenVAS images.
 
 This page explains what that means for you, what still updates on its own, how to check your
 instance, and how newer versions reach you.
@@ -95,7 +96,7 @@ When it finishes, check the result:
 
 | What | Pinned as | Example |
 |---|---|---|
-| Docker images: base images, Neo4j, Postgres, the GVM images, the Ollama judge | name, tag and digest | `neo4j:5.26-community@sha256:0b5d3a...` |
+| Docker images: base images, Neo4j, Postgres, the Ollama judge | name, tag and digest | `neo4j:5.26-community@sha256:0b5d3a...` |
 | Scan tool images recon runs (nuclei, httpx, naabu, katana, subfinder, amass, ZAP...) | digest | `projectdiscovery/nuclei@sha256:582d55...` |
 | Debian packages inside RedAmon's own images | one dated snapshot of the Debian archive (`snapshot.debian.org`) | every `apt-get install` reads the archive as it was on `20261210` |
 | Python libraries | lock files with the exact version **and the hash** of every package, dependencies included | `pip install --require-hashes` refuses anything else |
@@ -126,6 +127,7 @@ and still does:
 | **Supply-chain data** | The offline OSV vulnerability database and the incident intel refresh every 24 hours; `./redamon.sh supply-chain-sync` refreshes on demand. |
 | **Knowledge base** (optional `kb-refresh` profile) | NVD daily, ExploitDB and Nuclei weekly, GTFOBins and LOLBAS monthly. See [Knowledge Base & Web Search](Knowledge-Base-Web-Search). |
 | **Web search, AI models** | Live calls to the providers you configured. |
+| **GVM / OpenVAS** (the programs and their vulnerability feeds) | Pulled by tag, not pinned: Greenbone keeps no old builds (see [Questions](#questions)). `install` and `up` pull the images a server does not have yet; `update` pulls them all again when a release changes RedAmon's Docker setup. |
 
 One detail for nuclei: the **templates** update, but the nuclei **engine** is pinned. A brand-new
 template that needs a newer engine than the pinned one is skipped until a release moves the
@@ -138,11 +140,6 @@ These change only when a RedAmon release moves their pin:
 - **The tools and libraries themselves**: nuclei, httpx, naabu, katana and the other scanners, the
   agent's libraries, the webapp's dependencies. This is the point of pinning: a new version arrives
   after it was tested with RedAmon.
-- **GVM / OpenVAS vulnerability feeds.** Greenbone ships its feed data inside its feed images, and
-  those are pinned like the GVM programs. Greenbone publishes one feed, built for its current
-  software, with no version tags, so a feed that moved on its own would drift away from the pinned
-  GVM programs and eventually stop loading. The feed therefore moves together with the programs,
-  in a release that was tested with both.
 - **Metasploit modules.** Before 8.0.5, `update` rebuilt the Kali image once a day to upgrade
   Metasploit, so its modules changed with no release behind them. Now the modules are those of the
   Kali image's last build, which happens when a release changes the Kali image.
@@ -278,6 +275,17 @@ only what the release changed, as before.
 **I see `NOTE` lines in `verify`. Is something wrong?**
 No. A `NOTE` is information: an image not built or pulled yet, Kali packages that moved, a
 container that the next `up` recreates. Only `FAIL` means something does not match.
+
+**Why are the GVM / OpenVAS images not pinned?**
+Greenbone publishes them with no version tags, only `stable` and `latest`, and deletes an old build
+once those tags move on; the feed images are rebuilt every day. 8.0.5 and 8.0.6 pinned them by
+digest, and within days those digests could no longer be downloaded: `install` and `update` stopped
+at `Failed to pull` on any server that did not have the images yet
+([#271](https://github.com/samugit83/redamon/issues/271)). Since 8.0.7 they are pulled by tag, as
+before 8.0.5: the programs at `stable`, the feeds at `latest`, which Greenbone builds for its
+current `stable` programs. If an update to 8.0.5 or 8.0.6 stopped at that error, run
+`./redamon.sh update` again. If Greenbone's registry cannot be reached, RedAmon now starts without
+GVM, and `./redamon.sh up` tries again.
 
 **Does any of this need a new setting in `.env`?**
 No. There is no new variable; pinning works the same on a laptop, a server and the single-host
