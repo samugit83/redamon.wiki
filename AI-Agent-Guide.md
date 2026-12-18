@@ -600,7 +600,7 @@ The agent calls `cve_intel` when it needs **structured CVE answers** that semant
 
 **Subcommands:** `id CVE-X` (single CVE) | `search "lucene query"` (multi-CVE) | `filters` (list all 69 searchable fields) | `analyze --field X` (aggregations) | `healthcheck`. Always pass `--json --limit N`; for multi-record `search` add `--fields cve_id,severity,epss_score,is_kev,is_template` to slash token usage.
 
-**Lucene filters:** `severity:critical`, `cvss_score:>7`, `epss_score:>0.5`, `is_kev:true`, `is_template:true`, `is_poc:true`, `vendor:apache`, `product:confluence`, `age_in_days:<30`, `vstatus:confirmed`, plus 60+ more. Combine with `AND` / `OR` / `NOT`, ranges, wildcards, parens.
+**Filters:** `severity:critical`, `cvss_score:>=7`, `epss_score:>=0.5`, `is_kev:true`, `is_template:true`, `is_poc:true`, `vendor:apache`, `product:atlassian:confluence_data_center` (NVD's `vendor:product`), `age_in_days:<30`, and the rest `filters` lists. Combine with `AND` / `OR` / `NOT` and parentheses; scores are minimums (`>=`), one vendor per search, no wildcards. The CVEs of one version: `search --product apache:http_server --version 2.4.52`. See [CVE Intel](CVE-Intel#query-syntax).
 
 **Requires:** Nothing — works fully without an API key (anonymous mode: 10 req/min). Optional [PDCP API key](Global-Settings#api-keys) lifts the rate limit and is silently injected at call time (LLM never sees it).
 
