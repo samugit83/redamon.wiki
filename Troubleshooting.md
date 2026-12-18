@@ -192,7 +192,17 @@ POSTGRES_PORT=5433
 
 - **A running service on another digest:** the container was created before the last update. `./redamon.sh up` recreates it from the pinned image.
 - **A built image's packages differ from its lock:** the image was built from an older checkout. `./redamon.sh update` rebuilds what changed; to rebuild one image, `docker compose build <service>`.
+- **`baked`: an image was built from another file than this checkout's:** the recon image or the docker-broker was built from other code, usually after a `git pull` without an update, or an update whose build of that image failed. Scans then fail or refuse to start. `./redamon.sh update` rebuilds it, with or without something to pull.
 - **Kali drift lines:** Kali Rolling keeps no old packages, so a Kali build installs that day's versions; the lines list what differs from the tested set. It is a report, not an error in the stack.
+
+### `update` says a tool image did not build
+
+The update ends with `These tool images did not build and still hold the previous release: <images>`, exit status 1, and `Rebuilt:` marks the image `(failed)`. The rest of the update finished: the core services run the new release, and the image keeps the previous one.
+
+1. See why: `docker compose --profile tools build <image>` (often disk space, or a download that failed).
+2. Once it builds, run `./redamon.sh update`: it builds the image and finishes the update.
+
+Until then a scan may refuse to start (see below).
 
 ## GVM / OpenVAS Issues
 
@@ -344,6 +354,12 @@ are in [Tradecraft Library → Troubleshooting](Tradecraft-Library#troubleshooti
 ---
 
 ## Reconnaissance Issues
+
+### A scan stops at once: "This scan's images do not match the RedAmon code it runs"
+
+The scan log names what does not match (`the recon image was built from other code`, or `the docker-broker was built from other code`) and ends with `Nothing was scanned.` A scan runs the recon code from your RedAmon folder inside the recon image, and the Docker broker decides which tool images it may run; after a `git pull` without an update, or an update whose recon image did not build, they come from different releases.
+
+Run `./redamon.sh update`. It rebuilds the image even when there is nothing to pull. `./redamon.sh status` names the image, and `./redamon.sh verify` shows the file that differs (its `baked` lines).
 
 ### Recon scan hangs
 

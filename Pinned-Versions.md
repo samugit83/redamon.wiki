@@ -216,6 +216,8 @@ Built images
   OK    images    redamon-recon-orchestrator:latest python matches recon-orchestrator
   OK    images    redamon-capture-proxy:latest python matches capture-proxy
   NOTE  images    redamon-vuln-scanner:latest is not built
+  OK    baked     redamon-recon:latest /app/entrypoint.sh is this checkout's recon/entrypoint.sh
+  OK    baked     the running redamon-docker-broker container /app/broker.py is this checkout's services/docker_broker/broker.py
 Pulled images and running containers
   OK    pulled    28/29 pinned service and tool images are present
   NOTE  pulled    not pulled yet (pulled on first use or by install/update): ollama
