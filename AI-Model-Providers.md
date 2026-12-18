@@ -108,7 +108,7 @@ Enter your API key from [openrouter.ai/settings/keys](https://openrouter.ai/sett
 
 Bedrock supports two authentication methods. Pick one via the **Authentication Method** segmented control in the provider form.
 
-**IAM Access Keys (SigV4).** Enter your AWS Region, Access Key ID, and Secret Access Key. Create an IAM user with `bedrock:InvokeModel`, `bedrock:InvokeModelWithResponseStream`, and `bedrock:ListFoundationModels` permissions (or attach the AWS-managed `AmazonBedrockFullAccess` policy). Long-lived, traditional auth.
+**IAM Access Keys (SigV4).** Enter your AWS Region, Access Key ID, and Secret Access Key. Create an IAM user with `bedrock:InvokeModel`, `bedrock:InvokeModelWithResponseStream`, `bedrock:ListFoundationModels` and `bedrock:ListInferenceProfiles` permissions (or attach the AWS-managed `AmazonBedrockFullAccess` policy). Long-lived, traditional auth.
 
 **Long-term API Key (bearer auth).** Generate one in the Bedrock console under **API keys -> Long-term API keys**. Paste the resulting `ABSK...` token into the **Bedrock API Key** field. Single secret, simpler to rotate. Permissions are inherited from the IAM identity that issued the key. Internally this is sent as `Authorization: Bearer <token>` and works against both the Bedrock control plane and `bedrock-runtime`.
 
@@ -117,6 +117,8 @@ Bedrock supports two authentication methods. Pick one via the **Authentication M
 > **Recommended region:** `us-east-1` (N. Virginia) has the widest model availability.
 
 > **Model access** must still be enabled per-model in the Bedrock console (**Model access** tab) before models appear in the picker. Anthropic Claude models on Bedrock require an explicit grant — instant for most, manual approval for some.
+
+**Inference profiles.** Bedrock serves Claude since 4.x, and other newer models, only through an *inference profile*: an id that also says where AWS may route the request. The picker lists each profile of your region next to the model's name, for example **Claude Opus 5.5 (Anthropic) · global** (`bedrock/global.anthropic.claude-opus-5-5`) and **· us** (`bedrock/us.anthropic.claude-opus-5-5`). A `global` profile may route to any AWS region; a geographic one (`us`, `eu`, `jp`, ...) keeps the requests in that geography, and Anthropic prices it above `global` for Claude 4.5 and later. A model saved by its bare id (`bedrock/anthropic.claude-opus-5-5`) is called through its narrowest profile. Without `bedrock:ListInferenceProfiles` the picker lists only the models served on demand, and the log says so.
 
 ### OpenAI-Compatible Provider
 
