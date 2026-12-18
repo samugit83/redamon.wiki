@@ -202,13 +202,13 @@ The Overview is a set of cards that each answer one question. Read it top to bot
 - **Type**: the finding type and the tool that found it (`osv`, `nuclei`, ...).
 - **Signals**: short tags that explain the score (for example *dependency*, *CVSS v3*, *live endpoint*).
 
-Click a row, or the arrow at its end, to open its [evidence drawer](#the-evidence-drawer). **All N findings** opens the full worklist. When nothing is reportable, Act now or Act soon, the card is empty: that is good news only if the project has been triaged.
+Click a row, or the arrow at its end, to open its [evidence drawer](#the-evidence-drawer). **All N findings** opens the full worklist. The list holds seven rows. When the project has more reportable findings than that, the card's footer says *Showing 7 of N reportable findings*, and **All N reportable** opens the worklist on all of them. When nothing is reportable, Act now or Act soon, the card is empty: that is good news only if the project has been triaged.
 
 ### High-signal targets
 
 ![High-signal targets: four tiles, one per package, each with its reportable count, type and top finding](images/insights-ov-high-signal.png)
 
-**The hosts that matter most right now.** Each tile is a host or asset that carries a reportable, Act now or Act soon finding. The tile shows how many such findings it carries (*1 reportable*), their types, and the name of the most urgent one.
+**The hosts that matter most right now.** Each tile is a host or asset that carries a reportable, Act now or Act soon finding. A reportable finding counts even before a triage run has scored it, for example one you marked Real while it was under *Not triaged yet*. The tile shows how many such findings it carries (*1 reportable*), their types, and the name of the most urgent one.
 
 The "host" is the one the Priority Board row names. When a finding has no host (a vulnerable package in a repository, for example), its parent asset is used instead, which is why the example shows package names. Click a tile to filter the worklist to that host.
 
@@ -318,6 +318,8 @@ The worklist shows **the Priority Board's own rows**, in the board's order (sect
 - **Show N leads for the agent (not counted)** adds the leads to the list, each marked *Lead for the agent · not counted*.
 
 **The footer** repeats the reconciliation (counted, plus leads for the agent, plus no longer reported) so you always know what the list contains.
+
+**On a project with more than 2,000 findings**, the Priority Board returns its first 2,000 rows in board order. Insights then also loads every finding a person decided, so a finding you marked Real is in the list wherever it ranks, even one no triage run has scored yet. The footer says what was loaded, for example *the board loaded 2,004 of 5,313 rows: its first 2,000, then 4 more that a person decided*. The other rows past the first 2,000 are on the Priority Board, through its filters.
 
 **Priority Board** (top right) opens the board with the same disposition, tier and search applied.
 
